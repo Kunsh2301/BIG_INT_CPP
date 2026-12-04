@@ -1,4 +1,7 @@
+out/
 build/
 .vscode/
 build-msvc/
 build-mingw/
+ubuntu-build/
+.vs/
