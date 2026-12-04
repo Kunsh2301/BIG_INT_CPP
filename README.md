@@ -1,154 +1,199 @@
 # BIG_INT_CPP
 
-BIG_INT_CPP is a C++ project that implements a `BigInt` type for working with large integers. It includes a small example program and tests. CMake builds the project, and CTest runs the tests.
+BIG_INT_CPP is a C++11 implementation of a signed arbitrary-precision integer type, `BigInt`. Values are stored as decimal digits, so arithmetic is not limited to the range of built-in integer types. The project includes a command-line demo and GoogleTest-based tests.
 
-This guide is for Windows users who are new to C++ or CMake. Follow one compiler setup below; you do not need to install every compiler.
+## What it supports
 
-## Features
+- Constructing values from `long long` or decimal strings.
+- Signed addition, subtraction, multiplication, integer division, and remainder.
+- Comparisons: `==`, `!=`, `<`, `>`, `<=`, and `>=`.
+- Compound assignments: `+=`, `-=`, `*=`, `/=`, and `%=`.
+- Unary plus/minus and prefix/postfix increment and decrement.
+- Stream input and output with `>>` and `<<`.
 
-- Represent signed whole numbers larger than the built-in `long long` range using a decimal-digit representation.
-- Construct values from `long long` integers or decimal strings, including negative values.
-- Perform addition, subtraction, multiplication, integer division, and remainder.
-- Compare values with `==`, `!=`, `<`, `>`, `<=`, and `>=`.
-- Use compound arithmetic assignments (`+=`, `-=`, `*=`, `/=`, `%=`), unary signs, and prefix/postfix increment and decrement.
-- Read and print values with stream operators (`>>` and `<<`). Invalid input sets the stream's failure state; division or remainder by zero throws an exception.
-- Run an interactive terminal demo that accepts two values and walks through the supported operators.
-- Build with CMake and run the included tests through CTest; no third-party C++ libraries are required.
+Division and remainder by zero throw `std::runtime_error`. Invalid stream input sets the stream's failure state and leaves the existing `BigInt` value unchanged. Integer division truncates toward zero; for example, `BigInt("-15") / BigInt("4")` is `-3`, and the remainder is `-3`.
 
-## What you need
+## Try the `BigInt` type
 
-- **Windows 10 or later**, 64-bit.
-- **CMake 3.10 or newer.** CMake reads the project build instructions and generates build files for your compiler.
-- A compiler with **C++11** support.
-- **One C++ compiler toolchain** (compiler plus its build tools). The configurations checked for this project are:
+The public header is `include/BigInt.hpp`. For example:
 
-  | Toolchain | Notes |
-  | --- | --- |
-  | MinGW GCC 6.x | Use the terminal where your MinGW compiler and `mingw32-make` are available. |
-  | MSYS2 UCRT64 GCC 16.x | Recommended MinGW setup for a new MSYS2 installation. |
-  | MSVC from Visual Studio | Install the C++ workload and use a Visual Studio Developer PowerShell. |
+```cpp
+#include "BigInt.hpp"
+#include <iostream>
 
-  These are configurations checked for this project, not a promise that every compiler version or distribution behaves identically.
-- **Git**, only if you need to download the source using the command below. You can also download the repository as a ZIP.
+int main()
+{
+    const BigInt first("123456789012345678901234567890");
+    const BigInt second("-98765432109876543210");
 
-The project has no additional third-party C++ library or test-framework dependencies.
+    std::cout << "sum:        " << first + second << '\n'
+              << "difference: " << first - second << '\n'
+              << "product:    " << first * second << '\n';
+}
+```
 
-## Get the source code
+The repository's `BIG_INT` executable is an interactive demo. It asks for two signed whole numbers and shows the supported arithmetic, comparisons, assignment, unary, increment/decrement, and stream operators. Division and remainder are skipped when the second value is zero.
 
-If Git is installed, open PowerShell or your chosen toolchain terminal and run:
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `include/BigInt.hpp` | Public `BigInt` declaration and operator interface. |
+| `src/` | Implementations of constructors, arithmetic, comparisons, assignment, I/O, and unary operators. |
+| `main.cpp` | Interactive demo program (`BIG_INT`). |
+| `tests/` | GoogleTest cases for the public behavior of `BigInt`. |
+| `CMakeLists.txt` | Defines the library, demo, test executable, and CTest registration. |
+| `CMakePresets.json` | Compiler/build presets; each preset enables vcpkg manifest mode. |
+| `vcpkg.json` | Declares GoogleTest as the project's vcpkg dependency. |
+
+## Requirements
+
+Choose one compiler toolchain; you do not need to install every toolchain listed here.
+
+- Windows 10 or later, 64-bit.
+- CMake 3.25 or newer to use the supplied presets.
+- vcpkg installed at `%USERPROFILE%\vcpkg` (the path expected by `CMakePresets.json`).
+- One supported C++ compiler and its build tools:
+  - Visual Studio with the **Desktop development with C++** workload (MSVC).
+  - Visual Studio with the ClangCL toolset.
+  - MSYS2 UCRT64 with GCC and Ninja, or GCC and MinGW Make.
+- Git to clone the repository. Alternatively, download and extract the source ZIP.
+
+GoogleTest is the only third-party C++ dependency. You do not need to install it globally: the vcpkg manifest installs it into the selected build directory during CMake configuration.
+
+### Install vcpkg (one time)
+
+If vcpkg is not already installed at `%USERPROFILE%\vcpkg`, clone and bootstrap it from PowerShell:
+
+```powershell
+git clone https://github.com/microsoft/vcpkg.git "$env:USERPROFILE\vcpkg"
+& "$env:USERPROFILE\vcpkg\bootstrap-vcpkg.bat"
+```
+
+The supplied presets use this location. If your vcpkg checkout is elsewhere, update the `toolchainFile` in `CMakePresets.json` to point to its `scripts\buildsystems\vcpkg.cmake`.
+
+## Get the source
 
 ```powershell
 git clone https://github.com/Kunsh2301/BIG_INT_CPP.git
 cd BIG_INT_CPP
 ```
 
-If you downloaded a ZIP instead, extract it and open a terminal in the extracted project folder. The commands below must be run from the folder containing `CMakeLists.txt`.
-
-## Build and test with MSVC
-
-### Install and check the tools
-
-1. Install Visual Studio and select the **Desktop development with C++** workload in the Visual Studio Installer. This installs MSVC, the Windows SDK, and the Visual Studio build tools.
-2. Install CMake 3.10 or newer and make sure `cmake` is available on your `PATH`.
-3. Open **Developer PowerShell for Visual Studio** from the Start menu. This sets up the MSVC environment for the terminal.
-4. Check that CMake is available:
+Run the CMake commands below from the repository root, the folder containing `CMakeLists.txt`. To see the preset names available in your checkout:
 
 ```powershell
-cmake --version
+cmake --list-presets
+cmake --list-presets=build
 ```
 
-The Visual Studio C++ workload provides the compiler. If you want to check it as well, run `cl` in Developer PowerShell; the compiler version and usage text should appear.
+## Build with vcpkg manifest mode
 
-### Configure and build
+The presets enable manifest mode, use `vcpkg.json` in the repository as the manifest, and install packages under `out\build\<preset>-manifest\vcpkg_installed`. On the first configure, vcpkg resolves and installs GoogleTest automatically. You do not need to run `vcpkg install` yourself or pass `CMAKE_TOOLCHAIN_FILE` on the command line.
 
-Run these commands from the project folder:
+Keep the compiler's environment active while configuring and building:
+
+- **MSVC or ClangCL:** open **Developer PowerShell for Visual Studio**.
+- **MSYS2 UCRT64 MinGW:** use the **MSYS2 UCRT64** terminal, with CMake and the compiler/build tools available.
+- **Ninja with MSVC or ClangCL:** use Developer PowerShell so the Visual Studio compiler environment is set.
+
+### MSVC with Visual Studio
+
+In Developer PowerShell, from the repository root:
 
 ```powershell
-cmake -S . -B build-msvc -A x64
-cmake --build build-msvc --config Debug
+# Configure a 64-bit build; manifest dependencies are resolved here.
+cmake --preset msvc-x64
+
+# Build Debug.
+cmake --build --preset msvc-x64
+
+# Run the tests.
+ctest --test-dir out\build\msvc-x64-manifest -C Debug --output-on-failure
+
+# Run the interactive demo.
+.\out\build\msvc-x64-manifest\Debug\BIG_INT.exe
 ```
 
-The first command creates a separate `build-msvc` folder and configures a 64-bit Visual Studio build. The second compiles the library, example program, and tests in Debug mode.
-
-### Run the example and tests
+For Release, keep the same configure tree and select the Release build preset:
 
 ```powershell
-.\build-msvc\Debug\BIG_INT.exe
-ctest --test-dir build-msvc -C Debug --output-on-failure
+cmake --build --preset msvc-x64-release
+ctest --test-dir out\build\msvc-x64-manifest -C Release --output-on-failure
+.\out\build\msvc-x64-manifest\Release\BIG_INT.exe
 ```
 
-The first command runs the interactive example. Enter two whole numbers when prompted to see arithmetic, comparisons, assignment, unary, increment/decrement, and input/output operators demonstrated. The second command runs the tests and prints details if one fails.
+The Visual Studio ClangCL presets work the same way: use `clang-cl-x64` for Debug and `clang-cl-x64-release` for Release. Run them from Developer PowerShell.
 
-## Build and test with MinGW GCC
+### MSYS2 UCRT64 MinGW with MinGW Makefiles
 
-There are two checked MinGW configurations: an existing MinGW GCC 6.x installation, and GCC 16.x in the MSYS2 UCRT64 environment. Use the instructions for the setup you have.
-
-### Option A: Existing MinGW GCC 6.x installation
-
-Open the terminal where MinGW is configured. It must be able to find both `g++` and `mingw32-make`. Check them, along with CMake:
+In the **MSYS2 UCRT64** terminal, from the repository root:
 
 ```bash
-g++ --version
-mingw32-make --version
-cmake --version
+# Debug
+cmake --preset mingw-ucrt64-gcc-16
+cmake --build --preset mingw-ucrt64-gcc-16
+ctest --test-dir out/build/mingw-ucrt64-gcc-16-manifest --output-on-failure
+./out/build/mingw-ucrt64-gcc-16-manifest/BIG_INT.exe
 ```
 
-If a command is not found, add the corresponding compiler/build-tool and CMake locations to `PATH`, or use the terminal supplied with your MinGW installation. Run the build commands below from the project folder in that terminal.
-
-### Option B: MSYS2 UCRT64 with GCC 16.x
-
-1. Install [MSYS2](https://www.msys2.org/).
-2. Open the **MSYS2 UCRT64** terminal from the Start menu. Do not use the MSYS, MINGW64, or plain Windows PowerShell terminal for these commands.
-3. Install the compiler and build tools:
+For Release, configure into its separate build directory:
 
 ```bash
-pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-cmake git
+cmake --preset mingw-ucrt64-gcc-16-release
+cmake --build --preset mingw-ucrt64-gcc-16-release
+ctest --test-dir out/build/mingw-ucrt64-gcc-16-release-manifest --output-on-failure
+./out/build/mingw-ucrt64-gcc-16-release-manifest/BIG_INT.exe
 ```
 
-4. Check the tools:
+### Ninja presets
 
-```bash
-g++ --version
-mingw32-make --version
-cmake --version
+The Ninja presets use separate Debug and Release build directories. Use Developer PowerShell for Ninja MSVC/ClangCL, and a terminal where the selected MinGW compiler and Ninja are available for Ninja MinGW.
+
+| Toolchain | Debug preset | Release preset |
+| --- | --- | --- |
+| Ninja with MSVC | `ninja-msvc-x64` | `ninja-msvc-x64-release` |
+| Ninja with ClangCL | `ninja-clang-cl-x64` | `ninja-clang-cl-x64-release` |
+| Ninja with MSYS2 UCRT64 GCC | `ninja-mingw-ucrt64-gcc-16` | `ninja-mingw-ucrt64-gcc-16-release` |
+
+For the configuration you choose, configure, build, and test using the same preset name:
+
+```powershell
+cmake --preset ninja-clang-cl-x64
+cmake --build --preset ninja-clang-cl-x64
+ctest --test-dir out\build\ninja-clang-cl-x64-manifest --output-on-failure
+.\out\build\ninja-clang-cl-x64-manifest\BIG_INT.exe
 ```
 
-If you already cloned the repository in Windows, navigate to its folder from UCRT64. For example, `C:\Users\YourName\Documents\BIG_INT_CPP` is `/c/Users/YourName/Documents/BIG_INT_CPP` in MSYS2. If you still need to download it, clone it in the UCRT64 terminal:
+Replace `ninja-clang-cl-x64` with one of the other preset names in the table. For a Release preset, use its `-release` name; its output directory also ends in `-release-manifest`.
 
-```bash
-git clone https://github.com/Kunsh2301/BIG_INT_CPP.git
-cd BIG_INT_CPP
+## Run and select tests
+
+CTest registers the `BIG_INT_TESTS` executable, which runs the GoogleTest cases for constructors, arithmetic, comparisons, compound assignments, I/O, and unary operators.
+
+Run all tests after building:
+
+```powershell
+ctest --test-dir out\build\msvc-x64-manifest -C Debug --output-on-failure
 ```
 
-Confirm you are in the project folder by checking that it contains `CMakeLists.txt`:
+To list the individual GoogleTest cases or run a subset, invoke the test executable directly. For a Visual Studio Debug build:
 
-```bash
-ls
+```powershell
+.\out\build\msvc-x64-manifest\Debug\BIG_INT_TESTS.exe --gtest_list_tests
+.\out\build\msvc-x64-manifest\Debug\BIG_INT_TESTS.exe --gtest_filter=BigIntArithmetic.*
 ```
 
-### Configure and build
+For a Ninja build, the executable is directly inside the build directory (there is no `Debug` subdirectory):
 
-Run these commands from the project folder in the MinGW or UCRT64 terminal:
-
-```bash
-cmake -S . -B build-mingw -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug
-cmake --build build-mingw
+```powershell
+.\out\build\ninja-clang-cl-x64-manifest\BIG_INT_TESTS.exe --gtest_list_tests
 ```
 
-The first command tells CMake to use MinGW Makefiles and creates a Debug build in `build-mingw`. The second compiles the project.
+## Troubleshooting
 
-### Run the example and tests
+- **CMake cannot find vcpkg:** check that `%USERPROFILE%\vcpkg\scripts\buildsystems\vcpkg.cmake` exists, or update the `toolchainFile` path in `CMakePresets.json`.
+- **CMake cannot find the compiler:** open the matching Developer PowerShell or MSYS2 UCRT64 terminal, and check that the compiler is available there.
+- **A preset configure fails after changing compilers:** configure each compiler with its own preset/build directory; do not reuse a build directory configured for another compiler.
+- **A test fails:** rerun CTest with `--output-on-failure`, or run `BIG_INT_TESTS.exe` directly to see GoogleTest's case-level output.
 
-```bash
-./build-mingw/BIG_INT.exe
-ctest --test-dir build-mingw --output-on-failure
-```
-
-The first command runs the interactive example. Enter two whole numbers when prompted to see arithmetic, comparisons, assignment, unary, increment/decrement, and input/output operators demonstrated. The second command runs the tests and prints details if one fails.
-
-## A few useful notes
-
-- Keep separate build folders for different compilers, as shown above. CMake stores the selected compiler and build system in each folder; do not reuse one compiler's build folder for another.
-- After changing source files, run the build command again. After changing CMake settings, rerun the configure command (the first command in the relevant section).
-- CTest currently registers one test named `BIG_INT_TESTS`. It runs the project's constructor, comparison, arithmetic, assignment, input/output, and unary-operator test functions.
-- If CMake reports that it cannot find a compiler or Make, check that you opened the correct terminal and that the required tools are on `PATH`.
+Generated build directories, installed dependencies, and binaries are local build outputs; they are not source files to commit.
