@@ -7,6 +7,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 enable_testing()
 
+find_package(GTest CONFIG REQUIRED)
+
 add_library(BIG_INT_LIBRARY
     src/Constructors.cpp
     src/Arithmetic_operators.cpp
@@ -24,7 +26,6 @@ add_executable(BIG_INT main.cpp)
 target_link_libraries(BIG_INT PRIVATE BIG_INT_LIBRARY)
 
 add_executable(BIG_INT_TESTS
-    tests/test_main.cpp
     tests/Constructors_test.cpp
     tests/Comparison_operators_test.cpp
     tests/Arithmetic_operators_test.cpp
@@ -32,6 +33,6 @@ add_executable(BIG_INT_TESTS
     tests/IO_operators_test.cpp
     tests/Unary_operators_test.cpp
 )
-target_link_libraries(BIG_INT_TESTS PRIVATE BIG_INT_LIBRARY)
+target_link_libraries(BIG_INT_TESTS PRIVATE BIG_INT_LIBRARY GTest::gtest_main)
 
 add_test(NAME BIG_INT_TESTS COMMAND BIG_INT_TESTS)

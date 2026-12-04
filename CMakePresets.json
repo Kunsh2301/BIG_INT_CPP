@@ -1,0 +1,182 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 25,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "vcpkg-base",
+            "hidden": true,
+            "binaryDir": "${sourceDir}/out/build/${presetName}-manifest",
+            "toolchainFile": "$env{USERPROFILE}/vcpkg/scripts/buildsystems/vcpkg.cmake",
+            "cacheVariables": {
+                "VCPKG_MANIFEST_MODE": "ON",
+                "VCPKG_MANIFEST_DIR": "${sourceDir}",
+                "VCPKG_INSTALLED_DIR": "${sourceDir}/out/build/${presetName}-manifest/vcpkg_installed"
+            }
+        },
+        {
+            "name": "msvc-x64",
+            "displayName": "MSVC x64",
+            "inherits": "vcpkg-base",
+            "generator": "Visual Studio 18 2026",
+            "architecture": "x64",
+            "cacheVariables": {
+                "VCPKG_TARGET_TRIPLET": "x64-windows"
+            }
+        },
+        {
+            "name": "mingw-ucrt64-gcc-16-release",
+            "displayName": "MSYS2 UCRT64 MinGW GCC 16 Release",
+            "inherits": "mingw-ucrt64-gcc-16",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "clang-cl-x64",
+            "displayName": "ClangCL x64 (Visual Studio)",
+            "inherits": "vcpkg-base",
+            "generator": "Visual Studio 18 2026",
+            "architecture": "x64",
+            "toolset": "ClangCL",
+            "cacheVariables": {
+                "VCPKG_TARGET_TRIPLET": "x64-windows"
+            }
+        },
+        {
+            "name": "mingw-ucrt64-gcc-16",
+            "displayName": "MSYS2 UCRT64 MinGW GCC 16",
+            "inherits": "vcpkg-base",
+            "generator": "MinGW Makefiles",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_COMPILER": "C:/msys64/ucrt64/bin/g++.exe",
+                "CMAKE_MAKE_PROGRAM": "C:/msys64/ucrt64/bin/mingw32-make.exe",
+                "VCPKG_TARGET_TRIPLET": "x64-mingw-dynamic"
+            }
+        },
+        {
+            "name": "ninja-base",
+            "hidden": true,
+            "inherits": "vcpkg-base",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/${presetName}-manifest",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/${presetName}"
+            }
+        },
+        {
+            "name": "ninja-msvc-x64",
+            "displayName": "Ninja - MSVC x64",
+            "inherits": "ninja-base",
+            "description": "Requires an x64 Visual Studio developer environment.",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "cl.exe",
+                "CMAKE_CXX_COMPILER": "cl.exe",
+                "VCPKG_TARGET_TRIPLET": "x64-windows"
+            }
+        },
+        {
+            "name": "ninja-msvc-x64-release",
+            "displayName": "Ninja - MSVC x64 Release",
+            "inherits": "ninja-msvc-x64",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "ninja-clang-cl-x64",
+            "displayName": "Ninja - ClangCL x64",
+            "inherits": "ninja-base",
+            "description": "Requires an x64 Visual Studio developer environment.",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang-cl.exe",
+                "CMAKE_CXX_COMPILER": "clang-cl.exe",
+                "VCPKG_TARGET_TRIPLET": "x64-windows"
+            }
+        },
+        {
+            "name": "ninja-clang-cl-x64-release",
+            "displayName": "Ninja - ClangCL x64 Release",
+            "inherits": "ninja-clang-cl-x64",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "ninja-mingw-ucrt64-gcc-16",
+            "displayName": "Ninja - MSYS2 UCRT64 MinGW GCC 16",
+            "inherits": "ninja-base",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "C:/msys64/ucrt64/bin/g++.exe",
+                "VCPKG_TARGET_TRIPLET": "x64-mingw-dynamic"
+            }
+        },
+        {
+            "name": "ninja-mingw-ucrt64-gcc-16-release",
+            "displayName": "Ninja - MSYS2 UCRT64 MinGW GCC 16 Release",
+            "inherits": "ninja-mingw-ucrt64-gcc-16",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "msvc-x64",
+            "configurePreset": "msvc-x64",
+            "configuration": "Debug"
+        },
+        {
+            "name": "msvc-x64-release",
+            "configurePreset": "msvc-x64",
+            "configuration": "Release"
+        },
+        {
+            "name": "clang-cl-x64",
+            "configurePreset": "clang-cl-x64",
+            "configuration": "Debug"
+        },
+        {
+            "name": "clang-cl-x64-release",
+            "configurePreset": "clang-cl-x64",
+            "configuration": "Release"
+        },
+        {
+            "name": "mingw-ucrt64-gcc-16",
+            "configurePreset": "mingw-ucrt64-gcc-16"
+        },
+        {
+            "name": "ninja-msvc-x64",
+            "configurePreset": "ninja-msvc-x64"
+        },
+        {
+            "name": "ninja-msvc-x64-release",
+            "configurePreset": "ninja-msvc-x64-release"
+        },
+        {
+            "name": "ninja-clang-cl-x64",
+            "configurePreset": "ninja-clang-cl-x64"
+        },
+        {
+            "name": "ninja-clang-cl-x64-release",
+            "configurePreset": "ninja-clang-cl-x64-release"
+        },
+        {
+            "name": "ninja-mingw-ucrt64-gcc-16",
+            "configurePreset": "ninja-mingw-ucrt64-gcc-16"
+        },
+        {
+            "name": "ninja-mingw-ucrt64-gcc-16-release",
+            "configurePreset": "ninja-mingw-ucrt64-gcc-16-release"
+        },
+        {
+            "name": "mingw-ucrt64-gcc-16-release",
+            "configurePreset": "mingw-ucrt64-gcc-16-release"
+        }
+    ]
+}
