@@ -1,8 +1,35 @@
 #include "BigInt.hpp"
+#include <boost/multiprecision/cpp_int.hpp>
 #include <gtest/gtest.h>
 #include <sstream>
+#include <string>
 
-TEST(BigIntIO, OutputBasicValues)
+using boost::multiprecision::cpp_int;
+
+namespace
+{
+    cpp_int parseDecimal(const std::string &value)
+    {
+        const bool negative = value.front() == '-';
+        const std::string digits = negative ? value.substr(1) : value;
+        const std::string::size_type firstNonZero = digits.find_first_not_of('0');
+        if (firstNonZero == std::string::npos)
+        {
+            return cpp_int(0);
+        }
+
+        return cpp_int((negative ? "-" : "") + digits.substr(firstNonZero));
+    }
+
+    std::string toString(const BigInt &value)
+    {
+        std::ostringstream output;
+        output << value;
+        return output.str();
+    }
+}
+
+TEST(BigInt_IO, Output_Basic_Values)
 {
     std::ostringstream out;
 
@@ -30,7 +57,7 @@ TEST(BigIntIO, OutputBasicValues)
     EXPECT_EQ(out.str(), "-123456789");
 }
 
-TEST(BigIntIO, OutputNormalization)
+TEST(BigInt_IO, Output_Normalization)
 {
     std::ostringstream out;
 
@@ -48,7 +75,7 @@ TEST(BigIntIO, OutputNormalization)
     EXPECT_EQ(out.str(), "-123");
 }
 
-TEST(BigIntIO, InputBasicValues)
+TEST(BigInt_IO, Input_Basic_Values)
 {
     std::istringstream in("123");
     BigInt value(0);
@@ -71,7 +98,7 @@ TEST(BigIntIO, InputBasicValues)
     EXPECT_TRUE(value4 == BigInt("-987"));
 }
 
-TEST(BigIntIO, InputLargeValues)
+TEST(BigInt_IO, Input_Large_Values)
 {
     std::istringstream in("98765432101234567890");
     BigInt value(0);
@@ -84,7 +111,7 @@ TEST(BigIntIO, InputLargeValues)
     EXPECT_TRUE(value2 == BigInt("-98765432101234567890"));
 }
 
-TEST(BigIntIO, InputWhitespace)
+TEST(BigInt_IO, Input_Whitespace)
 {
     std::istringstream in("   123   -456   789");
     BigInt a(0), b(0), c(0);
@@ -98,7 +125,7 @@ TEST(BigIntIO, InputWhitespace)
     EXPECT_TRUE(c == BigInt("789"));
 }
 
-TEST(BigIntIO, InvalidInputSetsFailbitWithoutChangingValue)
+TEST(BigInt_IO, Invalid_Input_Sets_Failbit_Without_Changing_Value)
 {
     std::istringstream invalidInput("12x3");
     BigInt value("456");
@@ -118,7 +145,7 @@ TEST(BigIntIO, InvalidInputSetsFailbitWithoutChangingValue)
     EXPECT_TRUE(emptyValue == BigInt("789"));
 }
 
-TEST(BigIntIO, RoundTripConsistency)
+TEST(BigInt_IO, Round_Trip_Consistency)
 {
     const BigInt original("12345678901234567890");
     std::ostringstream out;
@@ -137,4 +164,33 @@ TEST(BigIntIO, RoundTripConsistency)
     BigInt negCopy(0);
     negIn >> negCopy;
     EXPECT_TRUE(negCopy == negativeOriginal);
+}
+
+TEST(BigInt_IO, Differential_Boost_Multiprecision)
+{
+    const std::string values[] = {
+        "0",
+        "-0",
+        "000123",
+        "-000123",
+        "123456789012345678901234567890",
+        "-987654321098765432109876543210"};
+
+    for (const std::string &value : values)
+    {
+        const cpp_int boostValue = parseDecimal(value);
+        std::ostringstream boostOutput;
+        boostOutput << boostValue;
+
+        std::ostringstream bigIntOutput;
+        bigIntOutput << BigInt(value);
+
+        SCOPED_TRACE("value: " + value);
+        EXPECT_EQ(bigIntOutput.str(), boostOutput.str());
+
+        std::istringstream bigIntInput(bigIntOutput.str());
+        BigInt parsed(0);
+        bigIntInput >> parsed;
+        EXPECT_EQ(toString(parsed), boostOutput.str());
+    }
 }

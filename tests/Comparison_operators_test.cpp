@@ -1,7 +1,10 @@
 #include "BigInt.hpp"
+#include <boost/multiprecision/cpp_int.hpp>
 #include <gtest/gtest.h>
 
-TEST(BigIntComparison, ZeroAndBasicSignCases)
+using boost::multiprecision::cpp_int;
+
+TEST(BigInt_Comparison, Zero_And_Basic_Sign_Cases)
 {
     const BigInt zero(0);
     const BigInt positiveOne("1");
@@ -20,7 +23,7 @@ TEST(BigIntComparison, ZeroAndBasicSignCases)
     EXPECT_TRUE(positiveTen > positiveOne);
 }
 
-TEST(BigIntComparison, EqualAndNotEqualValues)
+TEST(BigInt_Comparison, Equal_And_Not_Equal_Values)
 {
     const BigInt a("123456789");
     const BigInt b("123456789");
@@ -38,7 +41,7 @@ TEST(BigIntComparison, EqualAndNotEqualValues)
     EXPECT_TRUE(a > c);
 }
 
-TEST(BigIntComparison, LargeValues)
+TEST(BigInt_Comparison, Large_Values)
 {
     const BigInt small("999999999999999999");
     const BigInt large("1000000000000000000");
@@ -54,7 +57,7 @@ TEST(BigIntComparison, LargeValues)
     EXPECT_TRUE(large > hugeNegative);
 }
 
-TEST(BigIntComparison, ZeroEdgeCases)
+TEST(BigInt_Comparison, Zero_Edge_Cases)
 {
     const BigInt zero(0);
     const BigInt zeroString("0");
@@ -68,7 +71,7 @@ TEST(BigIntComparison, ZeroEdgeCases)
     EXPECT_TRUE(zero >= negativeZero);
 }
 
-TEST(BigIntComparison, NegativeMagnitudeOrdering)
+TEST(BigInt_Comparison, Negative_Magnitude_Ordering)
 {
     const BigInt negA("-123456");
     const BigInt negB("-123457");
@@ -81,7 +84,7 @@ TEST(BigIntComparison, NegativeMagnitudeOrdering)
     EXPECT_TRUE(negB <= negB);
 }
 
-TEST(BigIntComparison, SameLengthDigitOrdering)
+TEST(BigInt_Comparison, Same_Length_Digit_Ordering)
 {
     const BigInt left("987654321");
     const BigInt right("987654320");
@@ -93,7 +96,7 @@ TEST(BigIntComparison, SameLengthDigitOrdering)
     EXPECT_TRUE(right <= left);
 }
 
-TEST(BigIntComparison, SignBoundaries)
+TEST(BigInt_Comparison, Sign_Boundaries)
 {
     const BigInt maxPositive("999999999999999999999999999999");
     const BigInt minNegative("-999999999999999999999999999999");
@@ -103,4 +106,35 @@ TEST(BigIntComparison, SignBoundaries)
     EXPECT_TRUE(zero > minNegative);
     EXPECT_TRUE(minNegative < zero);
     EXPECT_TRUE(minNegative < maxPositive);
+}
+
+TEST(BigInt_Comparison, Differential_Boost_Multiprecision)
+{
+    const std::string values[] = {
+        "-999999999999999999999999999999",
+        "-123456789",
+        "-1",
+        "0",
+        "1",
+        "123456789",
+        "999999999999999999999999999999"};
+
+    for (const std::string &leftValue : values)
+    {
+        for (const std::string &rightValue : values)
+        {
+            const BigInt left(leftValue);
+            const BigInt right(rightValue);
+            const cpp_int boostLeft(leftValue);
+            const cpp_int boostRight(rightValue);
+
+            SCOPED_TRACE(leftValue + " and " + rightValue);
+            EXPECT_EQ(left == right, boostLeft == boostRight);
+            EXPECT_EQ(left != right, boostLeft != boostRight);
+            EXPECT_EQ(left < right, boostLeft < boostRight);
+            EXPECT_EQ(left > right, boostLeft > boostRight);
+            EXPECT_EQ(left <= right, boostLeft <= boostRight);
+            EXPECT_EQ(left >= right, boostLeft >= boostRight);
+        }
+    }
 }
