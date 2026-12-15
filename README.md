@@ -41,10 +41,13 @@ The repository's `BIG_INT` executable is an interactive demo. It asks for two si
 | `include/BigInt.hpp` | Public `BigInt` declaration and operator interface. |
 | `src/` | Implementations of constructors, arithmetic, comparisons, assignment, I/O, and unary operators. |
 | `main.cpp` | Interactive demo program (`BIG_INT`). |
-| `tests/` | GoogleTest cases for the public behavior of `BigInt`. |
-| `CMakeLists.txt` | Defines the library, demo, test executable, and CTest registration. |
+| `tests/` | GoogleTest cases and their independent `CMakeLists.txt`. |
+| `benchmark/bigint/` | Benchmarks for `BigInt` operations. |
+| `benchmark/comparison/` | Benchmarks comparing `BigInt` with Boost.Multiprecision. |
+| `benchmark/CMakeLists.txt` | Shared benchmark dependencies and build definition; can also be configured directly. |
+| `CMakeLists.txt` | Defines the library and demo, with options for tests and benchmarks. |
 | `CMakePresets.json` | Compiler/build presets; each preset enables vcpkg manifest mode. |
-| `vcpkg.json` | Declares GoogleTest as the project's vcpkg dependency. |
+| `vcpkg.json` | Declares the project's test and benchmark dependencies for vcpkg. |
 
 ## Requirements
 
@@ -59,7 +62,7 @@ Choose one compiler toolchain; you do not need to install every toolchain listed
   - MSYS2 UCRT64 with GCC and Ninja, or GCC and MinGW Make.
 - Git to clone the repository. Alternatively, download and extract the source ZIP.
 
-GoogleTest is the only third-party C++ dependency. You do not need to install it globally: the vcpkg manifest installs it into the selected build directory during CMake configuration.
+The tests use GoogleTest and Boost.Multiprecision; benchmarks use Google Benchmark and Boost.Multiprecision for the comparison target. You do not need to install these globally: the vcpkg manifest installs them into the selected build directory during CMake configuration.
 
 ### Install vcpkg (one time)
 
@@ -165,6 +168,60 @@ ctest --test-dir out\build\ninja-clang-cl-x64-manifest --output-on-failure
 ```
 
 Replace `ninja-clang-cl-x64` with one of the other preset names in the table. For a Release preset, use its `-release` name; its output directory also ends in `-release-manifest`.
+
+## Build tests and benchmarks
+
+Tests and benchmarks are enabled by default. Configure the root project with the options you need:
+
+```powershell
+cmake -S . -B build -DBIG_INT_BUILD_TESTS=ON -DBIG_INT_BUILD_BENCHMARKS=ON
+cmake --build build --config Release
+```
+
+Set either option to `OFF` to skip that component. Benchmark targets are split by purpose:
+
+- `BIG_INT_BENCHMARKS` runs benchmarks for the `BigInt` implementation.
+- `BIG_INT_COMPARISON_BENCHMARKS` compares `BigInt` arithmetic with Boost.Multiprecision.
+
+The benchmark project can also be configured separately from its folder. With vcpkg installed at the documented default location:
+
+```powershell
+cmake -S benchmark -B build-bench `
+  -DCMAKE_TOOLCHAIN_FILE="$env:USERPROFILE/vcpkg/scripts/buildsystems/vcpkg.cmake" `
+  -DVCPKG_MANIFEST_MODE=ON `
+  -DVCPKG_MANIFEST_DIR="$PWD"
+cmake --build build-bench --config Release
+```
+
+This standalone configuration builds the library needed by the benchmarks without building the demo or tests.
+
+If an existing build directory was previously configured with benchmarks disabled, reconfigure it with `cmake --fresh --preset mingw-ucrt64-gcc-16-release` so the default ON setting is applied.
+
+## Run benchmarks
+
+The benchmark executables accept Google Benchmark filters and options. Run the
+full `BigInt` benchmark suite from a Visual Studio Release build with:
+
+```powershell
+.\out\build\msvc-x64-manifest\benchmark\bigint\Release\BIG_INT_BENCHMARKS.exe
+```
+
+To compare `BigInt` with Boost.Multiprecision:
+
+```powershell
+.\out\build\msvc-x64-manifest\benchmark\comparison\Release\BIG_INT_COMPARISON_BENCHMARKS.exe
+```
+
+For Ninja builds, the executables are in the selected build directory:
+
+```powershell
+.\out\build\ninja-clang-cl-x64-manifest\BIG_INT_BENCHMARKS.exe
+.\out\build\ninja-clang-cl-x64-manifest\BIG_INT_COMPARISON_BENCHMARKS.exe
+```
+
+Use `--benchmark_filter=<pattern>` to run a subset and `--benchmark_list_tests`
+to list the registered benchmarks. Results report elapsed time and the
+digit/payload counters recorded by each benchmark.
 
 ## Run and select tests
 
