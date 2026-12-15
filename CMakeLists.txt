@@ -5,9 +5,8 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-enable_testing()
-
-find_package(GTest CONFIG REQUIRED)
+option(BIG_INT_BUILD_TESTS "Build and register the BigInt tests" ON)
+option(BIG_INT_BUILD_BENCHMARKS "Build BigInt benchmarks" ON)
 
 add_library(BIG_INT_LIBRARY
     src/Constructors.cpp
@@ -25,14 +24,11 @@ target_include_directories(BIG_INT_LIBRARY PUBLIC
 add_executable(BIG_INT main.cpp)
 target_link_libraries(BIG_INT PRIVATE BIG_INT_LIBRARY)
 
-add_executable(BIG_INT_TESTS
-    tests/Constructors_test.cpp
-    tests/Comparison_operators_test.cpp
-    tests/Arithmetic_operators_test.cpp
-    tests/Arithmetic_assignment_operators_test.cpp
-    tests/IO_operators_test.cpp
-    tests/Unary_operators_test.cpp
-)
-target_link_libraries(BIG_INT_TESTS PRIVATE BIG_INT_LIBRARY GTest::gtest_main)
+if(BIG_INT_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
 
-add_test(NAME BIG_INT_TESTS COMMAND BIG_INT_TESTS)
+if(BIG_INT_BUILD_BENCHMARKS)
+    add_subdirectory(benchmark)
+endif()
